@@ -1,0 +1,10 @@
+{
+  "name": "gilfoyle-demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The 'department has an idea -> pings gilfoyle -> lands a real URL' demo payload",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
