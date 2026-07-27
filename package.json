@@ -1,9 +1,9 @@
 {
-  "name": "gilfoyle-demo-app",
+  "name": "infra-agent-website",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The 'department has an idea -> pings gilfoyle -> lands a real URL' demo payload",
+  "description": "Trust-pipeline showcase site for gilfoyle, the Mastra-built infrastructure agent",
   "scripts": {
     "start": "node server.js"
   }

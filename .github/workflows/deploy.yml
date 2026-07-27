@@ -7,10 +7,15 @@ on:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REPOSITORY: gilfoyle-demo-app-3879fb2a
-  ECS_CLUSTER: gilfoyle-demo-app-3879fb2a
-  ECS_SERVICE: gilfoyle-demo-app-3879fb2a
-  AWS_ROLE_ARN: arn:aws:iam::465105354837:role/gilfoyle-demo-app-deploy
+  # All of the below come from gilfoyle's provisioning reply — repaste the whole
+  # block whenever this environment is torn down and re-provisioned.
+  ECR_REPOSITORY: CHANGE_ME
+  ECS_CLUSTER: CHANGE_ME
+  ECS_SERVICE: CHANGE_ME
+  AWS_ROLE_ARN: CHANGE_ME
+  API_URL: CHANGE_ME
+  SLACK_CHANNEL_ID: CHANGE_ME
+  SLACK_THREAD_TS: CHANGE_ME
 
 permissions:
   id-token: write # required for OIDC
@@ -78,3 +83,32 @@ jobs:
             --service "$ECS_SERVICE" \
             --task-definition "$NEW_TASK_DEF_ARN" \
             --force-new-deployment
+
+      - name: Wait for the new tasks to actually be healthy
+        run: |
+          # update-service above only *triggers* the deployment and returns
+          # immediately — it says nothing about whether the new tasks passed
+          # their health check and are actually serving traffic. Notifying
+          # Slack before this wait would mean "we asked ECS to deploy," not
+          # "the real app is live," which is the whole point of the ping.
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+
+      - name: Notify Slack
+        if: success()
+        run: |
+          # Slack's Web API returns HTTP 200 even on auth/channel errors — a
+          # bare `curl -f` would treat a bad token or wrong channel as success
+          # and silently never actually notify anyone. Check the `ok` field.
+          RESPONSE=$(curl -sS -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer ${{ secrets.SLACK_BOT_TOKEN }}" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data "$(jq -n \
+              --arg channel "$SLACK_CHANNEL_ID" \
+              --arg thread_ts "$SLACK_THREAD_TS" \
+              --arg text "🚀 infra-agent-website is live: $API_URL (commit ${GITHUB_SHA:0:7})" \
+              '{channel: $channel, thread_ts: $thread_ts, text: $text}')")
+          echo "$RESPONSE"
+          if [ "$(echo "$RESPONSE" | jq -r '.ok')" != "true" ]; then
+            echo "Slack notification failed: $RESPONSE" >&2
+            exit 1
+          fi
