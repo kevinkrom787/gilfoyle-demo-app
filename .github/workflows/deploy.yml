@@ -11,13 +11,13 @@ env:
   # repaste that block whenever this environment is torn down and re-provisioned.
   # AWS_ROLE_ARN is the one-time-per-repo OIDC role, not per-environment — it
   # doesn't change on re-provisioning.
-  ECR_REPOSITORY: gilfoyle-demo-app-da93c265
-  ECS_CLUSTER: gilfoyle-demo-app-da93c265
-  ECS_SERVICE: gilfoyle-demo-app-da93c265
+  ECR_REPOSITORY: gilfoyle-demo-test-56cb9208
+  ECS_CLUSTER: gilfoyle-demo-test-56cb9208
+  ECS_SERVICE: gilfoyle-demo-test-56cb9208
   AWS_ROLE_ARN: arn:aws:iam::465105354837:role/gilfoyle-demo-app-deploy
-  API_URL: http://gilfoy-Envir-fuThILrS5sSZ-865358326.us-east-1.elb.amazonaws.com
+  API_URL: http://gilfoy-Envir-RpdlSuptVr5a-1226015026.us-east-1.elb.amazonaws.com
   SLACK_CHANNEL_ID: C0BKDGN9KFC
-  SLACK_THREAD_TS: 1785168203.474319
+  SLACK_THREAD_TS: 1785259767.178269
 
 permissions:
   id-token: write # required for OIDC
